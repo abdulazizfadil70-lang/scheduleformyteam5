@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول المناوبات</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-weight:700}
+:root{
+  --bg:#07101f;--bg2:#0c1828;--bg3:#142030;
+  --card:#101c2e;--card2:#172438;
+  --border:#ffffff0e;--border2:#ffffff18;
+  --text:#e8f0ff;--text2:#7a96be;--text3:#2e4560;
+  --blue:#3b82f6;--blue2:#60a5fa;
+  --gold:#f59e0b;--gold2:#fbbf24;
+  --green:#10b981;--green2:#34d399;
+  --purple:#8b5cf6;--purple2:#a78bfa;
+  --orange:#f97316;--orange2:#fb923c;
+  --teal:#14b8a6;--teal2:#2dd4bf;
+  --red:#ef4444;--red2:#f87171;
+  --radius:14px;--radius-sm:9px;--radius-xs:6px;
+}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl}
+
+.s-morning{background:#f59e0b14;color:#fcd34d;border:1px solid #f59e0b28}
+.s-evening{background:#3b82f614;color:#93c5fd;border:1px solid #3b82f628}
+.s-night  {background:#8b5cf614;color:#c4b5fd;border:1px solid #8b5cf628}
+.s-after  {background:#f9731614;color:#fdba74;border:1px solid #f9731628}
+.s-dawn   {background:#10b98114;color:#6ee7b7;border:1px solid #10b98128}
+.s-off    {background:#ef444412;color:#fca5a5;border:1px solid #ef444422}
+.s-empty  {background:transparent;color:var(--text3);border:1px solid transparent}
+
+.header{background:linear-gradient(135deg,#060f1e,#0e1c32);border-bottom:1px solid var(--border2);padding:0 32px;height:70px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-icon{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--purple),#4f46e5);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 24px #8b5cf640}
+.brand-text h1{font-size:17px;color:var(--text)}
+.brand-text p{font-size:11px;color:var(--text3);margin-top:2px}
+.header-l{display:flex;align-items:center;gap:12px}
+.live-badge{display:flex;align-items:center;gap:7px;background:var(--card2);border:1px solid var(--border2);padding:7px 16px;border-radius:30px;font-size:12px;color:var(--text2)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pp 2s infinite}
+@keyframes pp{0%,100%{opacity:1}50%{opacity:.3}}
+.btn-ref{background:linear-gradient(135deg,var(--purple),#4f46e5);border:none;color:#fff;padding:9px 20px;border-radius:var(--radius-sm);font-family:'Cairo',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;box-shadow:0 4px 16px #8b5cf630;display:flex;align-items:center;gap:7px}
+.btn-ref:hover{transform:translateY(-1px)}
+
+.main{padding:26px 32px;max-width:1600px;margin:0 auto}
+
+.month-banner{background:linear-gradient(135deg,#0e1e3a,#172d4e);border:1px solid #3b82f622;border-radius:var(--radius);padding:18px 26px;margin-bottom:22px;display:flex;align-items:center;gap:16px}
+.month-banner .ico{font-size:28px}
+.month-banner h2{font-size:18px;color:var(--text)}
+.month-banner p{font-size:12px;color:var(--text3);margin-top:2px}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;align-items:center}
+.lg-lbl{font-size:12px;color:var(--text3);margin-left:4px}
+.lg-item{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:5px 12px;border-radius:20px}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:22px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;position:relative;overflow:hidden;transition:transform .2s;cursor:default}
+.sc:hover{transform:translateY(-2px);border-color:var(--border2)}
+.sc .gl{position:absolute;top:-30px;left:-30px;width:90px;height:90px;border-radius:50%;opacity:.09;pointer-events:none}
+.sc .v{font-size:26px;line-height:1;margin-bottom:4px}
+.sc .l{font-size:11px;color:var(--text3)}
+
+.toolbar{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fsel{padding:9px 14px;border:1px solid var(--border2);border-radius:var(--radius-xs);font-family:'Cairo',sans-serif;font-size:13px;color:var(--text);background:var(--bg3);cursor:pointer;outline:none;direction:rtl;transition:border .2s}
+.fsel:focus{border-color:var(--purple)}
+.fsel option{background:var(--bg2)}
+.today-btn{background:linear-gradient(135deg,var(--purple),var(--blue));border:none;color:#fff;padding:9px 18px;border-radius:var(--radius-xs);font-family:'Cairo',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.today-btn:hover{opacity:.85}
+
+.sch-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.sch-hd{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sch-acc{width:4px;height:20px;background:linear-gradient(to bottom,var(--purple),var(--blue));border-radius:4px;flex-shrink:0}
+.sch-title{font-size:15px;color:var(--text)}
+.sch-wrap{overflow-x:auto;padding-bottom:6px}
+
+table.t{border-collapse:collapse;min-width:max-content;width:100%}
+table.t thead tr{background:var(--bg2)}
+table.t .emp-th{background:var(--bg2);padding:14px 20px;min-width:155px;border-bottom:1px solid var(--border2);border-left:1px solid var(--border2);text-align:right;position:sticky;right:0;z-index:3;font-size:11px;color:var(--text3);letter-spacing:.4px}
+table.t .emp-td{background:var(--card);position:sticky;right:0;z-index:2;border-left:1px solid var(--border2);min-width:155px}
+table.t .emp-inner{display:flex;align-items:center;gap:10px;padding:12px 16px}
+table.t .av{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex-shrink:0}
+table.t .dh{text-align:center;border-right:1px solid var(--border);min-width:98px;vertical-align:bottom;border-bottom:1px solid var(--border2)}
+table.t .dh .dn{font-size:10px;padding:6px 4px 1px;letter-spacing:.2px}
+table.t .dh .dd{font-size:19px;padding:1px 4px 6px;line-height:1}
+table.t .dh .today-tag{display:inline-block;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;font-size:8px;padding:2px 6px;border-radius:4px;margin-top:2px;margin-bottom:4px}
+table.t .dh.tc{background:linear-gradient(to bottom,#8b5cf60e,transparent)}
+table.t .dh.tc .dn{color:var(--purple2)}
+table.t .dh.tc .dd{color:var(--purple2)}
+/* Weekend column style */
+table.t .dh.we .dn{color:var(--gold2)}
+table.t .dh.we .dd{color:var(--gold2)}
+table.t .dh.we{background:linear-gradient(to bottom,#f59e0b07,transparent)}
+
+table.t .sc2{text-align:center;padding:9px 5px;border-right:1px solid var(--border);min-width:98px;vertical-align:middle}
+table.t .sc2.tc{background:linear-gradient(to bottom,#8b5cf607,transparent)}
+table.t .sc2.we{background:linear-gradient(to bottom,#f59e0b05,transparent)}
+table.t tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+table.t tbody tr:last-child{border-bottom:none}
+table.t tbody tr:hover{background:#ffffff03}
+table.t tbody tr:hover .emp-td{background:#0f1e32}
+.sb{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px;border-radius:6px;font-size:11px;min-width:82px;line-height:1.4;text-align:center}
+
+.av0{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.av1{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+.av2{background:linear-gradient(135deg,#f59e0b,#92400e)}
+.av3{background:linear-gradient(135deg,#10b981,#065f46)}
+.av4{background:linear-gradient(135deg,#ec4899,#9d174d)}
+.av5{background:linear-gradient(135deg,#14b8a6,#0f766e)}
+.av6{background:linear-gradient(135deg,#f97316,#c2410c)}
+
+@media(max-width:720px){.main,.header{padding-left:14px;padding-right:14px}.stats-row{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand">
+    <div class="brand-icon">🗓️</div>
+    <div class="brand-text">
+      <h1>جدول المناوبات</h1>
+      <p>MAY Month</p>
+    </div>
+  </div>
+  <div class="header-l">
+    <div class="live-badge"><span class="live-dot"></span><span id="last-update">مزامنة مع الشيت</span></div>
+    <button class="btn-ref" onclick="init()">↻ &nbsp;تحديث</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="month-banner">
+    <div class="ico">📅</div>
+    <div>
+      <h2>MAY Month</h2>
+      <p>7 مايو – 26 مايو &nbsp;|&nbsp; 20 يوم &nbsp;|&nbsp; 7 موظفين</p>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span class="lg-lbl">نوع الوردية:</span>
+    <span class="lg-item s-morning">☀️ صباحي 10ص–5م</span>
+    <span class="lg-item s-evening">🌆 مسائي 5م–12م</span>
+    <span class="lg-item s-night">🌙 ليلي 10م–6ص</span>
+    <span class="lg-item s-after">🌤️ ظهيرة 2م–10م</span>
+    <span class="lg-item s-dawn">🌅 فجر 6ص–2م</span>
+    <span class="lg-item s-off">🏖️ إجازة</span>
+  </div>
+
+  <div class="stats-row" id="stats-row"></div>
+
+  <div class="toolbar">
+    <select class="fsel" id="f-emp" onchange="render()"><option value="">👤 كل الموظفين</option></select>
+    <select class="fsel" id="f-shift" onchange="render()">
+      <option value="">🔄 كل الورديات</option>
+      <option value="morning">☀️ صباحي</option>
+      <option value="evening">🌆 مسائي</option>
+      <option value="night">🌙 ليلي</option>
+      <option value="afternoon">🌤️ ظهيرة</option>
+      <option value="dawn">🌅 فجر</option>
+      <option value="off">🏖️ إجازة</option>
+    </select>
+    <button class="today-btn" onclick="scrollToToday()">📍 انتقل لليوم</button>
+  </div>
+
+  <div class="sch-card">
+    <div class="sch-hd"><div class="sch-acc"></div><div class="sch-title">جدول الورديات الكامل</div></div>
+    <div class="sch-wrap" id="sch-wrap"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ────────────────────────────────────────────────
+const DAYS=[
+  {num:'7', name:'الخميس',  we:false},
+  {num:'8', name:'الجمعة',  we:true},
+  {num:'9', name:'السبت',   we:true},
+  {num:'10',name:'الأحد',   we:false},
+  {num:'11',name:'الاثنين', we:false},
+  {num:'12',name:'الثلاثاء',we:false},
+  {num:'13',name:'الأربعاء',we:false},
+  {num:'14',name:'الخميس',  we:false},
+  {num:'15',name:'الجمعة',  we:true},
+  {num:'16',name:'السبت',   we:true},
+  {num:'17',name:'الأحد',   we:false},
+  {num:'18',name:'الاثنين', we:false},
+  {num:'19',name:'الثلاثاء',we:false},
+  {num:'20',name:'الأربعاء',we:false},
+  {num:'21',name:'الخميس',  we:false},
+  {num:'22',name:'الجمعة',  we:true},
+  {num:'23',name:'السبت',   we:true},
+  {num:'24',name:'الأحد',   we:false},
+  {num:'25',name:'الاثنين', we:false},
+  {num:'26',name:'الثلاثاء',we:false},
+];
+
+// shift helpers
+const M={type:'morning', label:'10ص – 5م',  cls:'s-morning'};
+const E={type:'evening', label:'5م – 12م',  cls:'s-evening'};
+const N={type:'night',   label:'10م – 6ص', cls:'s-night'};
+const A={type:'afternoon',label:'2م – 10م', cls:'s-after'};
+const D={type:'dawn',    label:'6ص – 2م',  cls:'s-dawn'};
+const O={type:'off',     label:'إجازة 🏖️', cls:'s-off'};
+
+const EMPLOYEES=[
+  {name:'ALHANOUF',  color:'av0', shifts:[M,M,M,O,E,E,E, E,E,E,O,M,M,M, M,M,M,O,E,E]},
+  {name:'Abdulaziz', color:'av1', shifts:[E,E,E,M,O,M,M, M,M,M,E,O,E,E, E,E,E,E,O,M]},
+  {name:'Yazeed',    color:'av2', shifts:[E,E,E,O,M,M,M, M,M,M,O,E,E,E, E,E,E,O,M,M]},
+  {name:'RWABi',     color:'av3', shifts:[M,M,O,E,E,E,E, E,E,O,M,M,M,M, M,M,O,E,E,E]},
+  {name:'RAJA',      color:'av4', shifts:[O,D,D,D,D,D,D, O,D,D,D,D,D,D, O,D,D,D,D,D]},
+  // Ibrahim: 10PM-6AM كل أيام + إجازة كل أربعاء (أيام 22، 29، 6)
+  {name:'Ibrahim',   color:'av5', shifts:[N,N,N,N,N,N,O, N,N,N,N,N,N,O, N,N,N,N,N,N]},
+  {name:'Mustapha',  color:'av6', shifts:[D,A,A,A,A,O,A, D,A,A,A,A,O,A, D,A,A,A,A,O]},
+];
+
+const SHIFT_CLASS={morning:'s-morning',evening:'s-evening',night:'s-night',afternoon:'s-after',dawn:'s-dawn',off:'s-off'};
+
+// ── INIT ────────────────────────────────────────────────
+function init(){
+  loadFromSheet(); // try to refresh from sheet
+  buildFilters();
+  renderStats();
+  render();
+  document.getElementById('last-update').textContent='بيانات أبريل – مايو';
+}
+
+// Optional: try to update from sheet (won't break if fails)
+function loadFromSheet(){
+  const old=document.getElementById('gsc');if(old)old.remove();
+  window._gsc=function(res){
+    try{
+      const rows=res.table.rows;
+      if(!rows||rows.length<3)return;
+      const cv=c=>(!c||c.v==null)?'':String(c.f||c.v).trim();
+      // فقط الأربعة موظفين من الشيت — RAJA وIbrahim وMustapha ثابتين
+      const updateOnly=['alhanouf','abdulaziz','yazeed','rwabi'];
+      let empStart=-1;
+      for(let i=0;i<rows.length;i++){
+        const c0=cv(rows[i]?.c?.[0]);
+        if(c0&&!/the days|date/i.test(c0)&&!['MAY Month',''].includes(c0)){
+          empStart=i; break;
+        }
+      }
+      if(empStart<0)return;
+      EMPLOYEES.forEach(emp=>{
+        if(!updateOnly.includes(emp.name.toLowerCase()))return;
+        for(let r=empStart;r<rows.length;r++){
+          const row=rows[r]?.c||[];
+          const name=cv(row[0]);
+          if(name.toLowerCase()===emp.name.toLowerCase()||name===emp.name){
+            for(let d=0;d<DAYS.length&&d+1<row.length;d++){
+              const raw=(cv(row[d+1])||'').trim();
+              if(raw){ emp.shifts[d]=classify(raw); }
+            }
+            break;
+          }
+        }
+      });
+      renderStats();render();
+      document.getElementById('last-update').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA');
+    }catch(e){/* silent fail */}
+  };
+  const s=document.createElement('script');s.id='gsc';
+  const SHEET_ID='1R7F520WVsSWgEK8EVB3d8H41-_w-Eu0UWCmDObKW-8M';
+  s.src=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:_gsc&gid=0&t=${Date.now()}`;
+  document.head.appendChild(s);
+}
+
+function classify(v){
+  const s=v.trim();
+  if(/^off$/i.test(s))return O;
+  if(/^10\s*[Aa][Mm]/i.test(s))return M;  // 10AM-5PM
+  if(/^5\s*[Pp][Mm]/i.test(s))return E;   // 5PM-12AM
+  if(/^10\s*[Pp][Mm]/i.test(s))return N;  // 10PM-6AM
+  if(/^6\s*[Aa][Mm]/i.test(s))return D;   // 6AM-2PM  ← قبل 2PM عشان "6AM-2PM" ما يتطابق مع 2PM
+  if(/^2\s*[Pp][Mm]/i.test(s))return A;   // 2PM-10PM
+  return{type:'empty',label:s,cls:'s-empty'};
+}
+
+// ── FILTERS ────────────────────────────────────────────
+function buildFilters(){
+  const fe=document.getElementById('f-emp');
+  fe.innerHTML='<option value="">👤 كل الموظفين</option>';
+  EMPLOYEES.forEach(e=>fe.add(new Option(e.name,e.name)));
+}
+
+// ── STATS ───────────────────────────────────────────────
+function renderStats(){
+  const today=new Date().getDate();
+  const tIdx=DAYS.findIndex(d=>parseInt(d.num)===today);
+  const colors=['var(--purple2)','var(--blue2)','var(--gold2)','var(--green2)','#f472b6','var(--teal2)','var(--orange2)'];
+  let html='';
+
+  if(tIdx>=0){
+    const working=EMPLOYEES.filter(e=>e.shifts[tIdx]?.type!=='off'&&e.shifts[tIdx]?.type!=='empty').length;
+    const off=EMPLOYEES.filter(e=>e.shifts[tIdx]?.type==='off').length;
+    html+=`<div class="sc"><div class="gl" style="background:var(--purple)"></div><div class="v" style="color:var(--purple2)">${working}</div><div class="l">يعملون اليوم</div></div>`;
+    html+=`<div class="sc"><div class="gl" style="background:var(--red)"></div><div class="v" style="color:var(--red2)">${off}</div><div class="l">إجازة اليوم</div></div>`;
+  }
+  html+=`<div class="sc"><div class="gl" style="background:var(--blue)"></div><div class="v" style="color:var(--blue2)">${EMPLOYEES.length}</div><div class="l">إجمالي الموظفين</div></div>`;
+  html+=`<div class="sc"><div class="gl" style="background:var(--gold)"></div><div class="v" style="color:var(--gold2)">${DAYS.length}</div><div class="l">أيام الجدول</div></div>`;
+  EMPLOYEES.forEach((e,i)=>{
+    const off=e.shifts.filter(s=>s.type==='off').length;
+    html+=`<div class="sc"><div class="gl" style="background:${colors[i%colors.length]}"></div><div class="v" style="color:${colors[i%colors.length]};font-size:20px">${off}</div><div class="l">إجازات ${e.name}</div></div>`;
+  });
+  document.getElementById('stats-row').innerHTML=html;
+}
+
+// ── RENDER ──────────────────────────────────────────────
+function render(){
+  const feVal=document.getElementById('f-emp').value;
+  const fsVal=document.getElementById('f-shift').value;
+  const today=new Date().getDate();
+  const todayMonth=new Date().getMonth(); // 0=Jan, 3=Apr, 4=May
+  const filtEmp=feVal?EMPLOYEES.filter(e=>e.name===feVal):EMPLOYEES;
+
+  let html='<table class="t"><thead><tr>';
+  html+='<th class="emp-th">الموظف</th>';
+  DAYS.forEach((d,i)=>{
+    const isT=parseInt(d.num)===today;
+    const weCls=d.we?' we':'';
+    const tCls=isT?' tc':'';
+    html+=`<th class="dh${tCls}${weCls}" id="d${i}">
+      <div class="dn">${d.name}${d.month?'<br><span style="font-size:9px;color:var(--teal2)">'+d.month+'</span>':''}</div>
+      <div class="dd">${d.num}${isT?'<div class="today-tag">اليوم</div>':''}</div>
+    </th>`;
+  });
+  html+='</tr></thead><tbody>';
+
+  filtEmp.forEach(emp=>{
+    html+=`<tr><td class="emp-td"><div class="emp-inner"><div class="av ${emp.color}">${emp.name.charAt(0).toUpperCase()}</div><span style="font-size:13px;color:var(--text)">${emp.name}</span></div></td>`;
+    DAYS.forEach((d,i)=>{
+      const isT=parseInt(d.num)===today;
+      const sh=emp.shifts[i]||{type:'empty',label:'—',cls:'s-empty'};
+      const dim=fsVal&&sh.type!==fsVal;
+      const weCls=d.we?' we':'';
+      const tCls=isT?' tc':'';
+      html+=`<td class="sc2${tCls}${weCls}">
+        <span class="sb ${dim?'s-empty':sh.cls}" style="${dim?'opacity:.15':''}">${dim?'—':sh.label}</span>
+      </td>`;
+    });
+    html+='</tr>';
+  });
+
+  html+='</tbody></table>';
+  document.getElementById('sch-wrap').innerHTML=html;
+}
+
+function scrollToToday(){
+  const today=new Date().getDate();
+  const idx=DAYS.findIndex(d=>parseInt(d.num)===today);
+  if(idx>=0){
+    const el=document.getElementById('d'+idx);
+    if(el)el.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  }
+}
+
+init();
+setInterval(loadFromSheet,10*60*1000);
+</script>
+</body>
+</html>
